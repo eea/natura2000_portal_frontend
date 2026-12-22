@@ -1,7 +1,7 @@
-@import 'variables.scss';
-@import 'header.scss';
-@import 'home.scss';
-@import 'cards.scss';
-@import 'search.scss';
-@import 'general.scss';
-@import 'sdf.scss';
+@use 'variables' as *;
+@use 'header';
+@use 'home';
+@use 'cards';
+@use 'search';
+@use 'general';
+@use 'sdf';
