@@ -20,6 +20,7 @@ src/config.json
 #CI/CD
 /.github/workflows/*.yml
 .github/workflows/*.yml
+!.github/workflows/weekly-security.yml
 
 # production
 /build
