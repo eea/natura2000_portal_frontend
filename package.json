@@ -15,7 +15,7 @@
     "react-router-dom": "^7.18.8",
     "sass": "^1.78.0",
     "semantic-ui-react": "^2.1.5",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^6.2.3"
   },
   "overrides": {
     "underscore": "1.13.8",
