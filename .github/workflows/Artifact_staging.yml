@@ -40,7 +40,8 @@ jobs:
         run: |
           npm run build_stg
         env:
-          CI: false          
+          CI: false
+          NODE_OPTIONS: --max-old-space-size=4096
       
       - name: Delete existing staging artifacts
         env:
