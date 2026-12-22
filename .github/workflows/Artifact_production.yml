@@ -13,6 +13,10 @@ concurrency:
   group: natura2000-artifact-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -37,6 +41,39 @@ jobs:
         env:
           CI: false          
       
+      - name: Delete existing production artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: frontend-app_prod
+        run: |
+          $baseUri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+
+          $artifacts = @()
+          $page = 1
+          do {
+            $response = Invoke-RestMethod -Uri "$baseUri?per_page=100&page=$page" -Headers $headers
+            $artifacts += @($response.artifacts)
+            $page++
+          } while (@($response.artifacts).Count -eq 100)
+
+          $existing = @($artifacts | Where-Object {
+            $_.name -eq $env:ARTIFACT_NAME -and $_.workflow_run.head_branch -eq $env:GITHUB_REF_NAME
+          })
+
+          foreach ($artifact in $existing) {
+            Invoke-RestMethod -Method Delete -Uri "$baseUri/$($artifact.id)" -Headers $headers
+            Write-Host "Deleted existing artifact '$($artifact.name)' (id $($artifact.id))."
+          }
+
+          if ($existing.Count -eq 0) {
+            Write-Host "No existing production artifacts found for branch $env:GITHUB_REF_NAME."
+          }
+
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v7
         with:
