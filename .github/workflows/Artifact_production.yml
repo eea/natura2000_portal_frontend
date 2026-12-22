@@ -79,6 +79,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: frontend-app_prod
-          path: build
+          path: dist
+          if-no-files-found: error
 
   

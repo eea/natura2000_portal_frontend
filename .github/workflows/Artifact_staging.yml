@@ -80,4 +80,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: frontend-app_staging
-          path: build
+          path: dist
+          if-no-files-found: error
