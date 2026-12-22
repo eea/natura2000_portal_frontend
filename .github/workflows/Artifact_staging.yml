@@ -47,8 +47,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFACT_NAME: frontend-app_staging
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
-          $baseUri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          $baseUri = "https://api.github.com/repos/$env:REPOSITORY/actions/artifacts"
           $headers = @{
             Authorization = "Bearer $env:GITHUB_TOKEN"
             Accept = "application/vnd.github+json"
@@ -58,13 +60,14 @@ jobs:
           $artifacts = @()
           $page = 1
           do {
-            $response = Invoke-RestMethod -Uri "$baseUri?per_page=100&page=$page" -Headers $headers
+            $requestUri = "${baseUri}?per_page=100&page=${page}"
+            $response = Invoke-RestMethod -Uri $requestUri -Headers $headers
             $artifacts += @($response.artifacts)
             $page++
           } while (@($response.artifacts).Count -eq 100)
 
           $existing = @($artifacts | Where-Object {
-            $_.name -eq $env:ARTIFACT_NAME -and $_.workflow_run.head_branch -eq $env:GITHUB_REF_NAME
+            $_.name -eq $env:ARTIFACT_NAME -and $_.workflow_run.head_branch -eq $env:BRANCH_NAME
           })
 
           foreach ($artifact in $existing) {
@@ -73,7 +76,7 @@ jobs:
           }
 
           if ($existing.Count -eq 0) {
-            Write-Host "No existing staging artifacts found for branch $env:GITHUB_REF_NAME."
+            Write-Host "No existing staging artifacts found for branch $env:BRANCH_NAME."
           }
 
       - name: Upload artifact for deployment job
