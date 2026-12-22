@@ -1,5 +1,9 @@
 import React from "react";
-import { loadModules } from "esri-loader";
+import Map from "@arcgis/core/Map";
+import MapView from "@arcgis/core/views/MapView";
+import Zoom from "@arcgis/core/widgets/Zoom";
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
+import "@arcgis/core/assets/esri/themes/light/main.css";
 
 class MapViewer extends React.Component {
 
@@ -10,58 +14,53 @@ class MapViewer extends React.Component {
     }
 
     componentDidMount(){
-        loadModules(
-            ["esri/Map", "esri/views/MapView", "esri/widgets/Zoom", "esri/layers/FeatureLayer"],
-            { css: true }
-          ).then(([Map, MapView, Zoom, FeatureLayer]) => {
-            let layers = [];
+        let layers = [];
 
-            this.map = new Map({
-                basemap: "osm",
-                layers: layers
-            });
-
-            let siteLayer = new FeatureLayer({
-                url: this.props.mapUrl,
-                id: 3,
-                popupEnabled: false,
-                listMode: "hide",
-                definitionExpression: "SiteCode = '" + this.props.siteCode + "' AND ReleaseId = " + this.props.release,
-                renderer: {
-                    type: "simple",
-                    symbol: {
-                        type: "simple-fill",
-                        color: "transparent",
-                        outline: {
-                            style: "none",
-                        }
-                    },
-                },
-            });
-            this.map.add(siteLayer);
-
-            let mapFeats = {
-                container: this.mapDiv,
-                map: this.map,
-                center: [0,40],
-                zoom: 5,
-                ui: {
-                    components: []
-                }
-            }
-            this.view = new MapView(mapFeats);
-            
-            this.setState({});
-
-            this.zoom = new Zoom({
-                view: this.view
-            });
-            this.view.ui.add(this.zoom, {
-                position: "top-right"
-            });
-
-            this.getReportedGeometry(siteLayer, this.props.siteCode, this.props.release);
+        this.map = new Map({
+            basemap: "osm",
+            layers: layers
         });
+
+        let siteLayer = new FeatureLayer({
+            url: this.props.mapUrl,
+            id: 3,
+            popupEnabled: false,
+            listMode: "hide",
+            definitionExpression: "SiteCode = '" + this.props.siteCode + "' AND ReleaseId = " + this.props.release,
+            renderer: {
+                type: "simple",
+                symbol: {
+                    type: "simple-fill",
+                    color: "transparent",
+                    outline: {
+                        style: "none",
+                    }
+                },
+            }
+        });
+        this.map.add(siteLayer);
+
+        let mapFeats = {
+            container: this.mapDiv,
+            map: this.map,
+            center: [0,40],
+            zoom: 5,
+            ui: {
+                components: []
+            }
+        }
+        this.view = new MapView(mapFeats);
+        
+        this.setState({});
+
+        this.zoom = new Zoom({
+            view: this.view
+        });
+        this.view.ui.add(this.zoom, {
+            position: "top-right"
+        });
+
+        this.getReportedGeometry(siteLayer, this.props.siteCode, this.props.release);
     }
 
     getReportedGeometry(layer, code, release){
