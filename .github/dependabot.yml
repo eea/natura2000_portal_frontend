@@ -7,6 +7,15 @@ updates:
       day: sunday
       time: "16:00"
     open-pull-requests-limit: 10
+    ignore:
+      # semantic-ui-react 2.x only supports React 16-18 (no stable React 19 release yet).
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      # vite 8 declares sass@^1.70.0 as a peer; sass 2 breaks `npm ci`.
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
