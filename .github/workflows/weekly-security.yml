@@ -67,3 +67,29 @@ jobs:
             echo "::error title=Secret scan::gitleaks failed or found possible secrets in the git history. See the 'Scan for secrets' step log."
             exit 1
           fi
+
+  code-scan:
+    name: Scan code with Semgrep
+    runs-on: ubuntu-latest
+    env:
+      SEMGREP_VERSION: 1.190.0
+      SEMGREP_ENABLE_VERSION_CHECK: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install Semgrep
+        run: pipx install "semgrep==$SEMGREP_VERSION"
+
+      # Runs on the runner with public rules; no code or metrics are sent to Semgrep.
+      # --error fails the job if anything is found.
+      - name: Scan code
+        run: >
+          semgrep scan --error --metrics=off
+          --config p/javascript
+          --config p/react
+          --config p/security-audit
+          --config p/owasp-top-ten
+          --config p/github-actions
+          .
