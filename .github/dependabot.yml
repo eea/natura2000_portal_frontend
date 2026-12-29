@@ -6,6 +6,9 @@ updates:
       interval: weekly
       day: sunday
       time: "16:00"
+    # Wait before proposing new releases, so bad ones can be spotted first.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # semantic-ui-react 2.x only supports React 16-18 (no stable React 19 release yet).
@@ -23,4 +26,7 @@ updates:
       interval: weekly
       day: sunday
       time: "16:00"
+    # Wait before proposing new releases, so bad ones can be spotted first.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
